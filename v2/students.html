@@ -13,8 +13,8 @@
     document.documentElement.dataset.theme = t;
   })();
 </script>
-<link href="app.css?v=20261206b" rel="stylesheet">
-<link href="pages.css?v=20261206b" rel="stylesheet">
+<link href="app.css?v=20261206f" rel="stylesheet">
+<link href="pages.css?v=20261206f" rel="stylesheet">
 </head>
 <body class="page">
 <a class="skip" href="#main">Skip to content</a>
@@ -47,8 +47,10 @@
   <section class="stu-form" aria-label="Your details">
     <div class="field">
       <label for="school-q">Your school</label>
-      <input id="school-q" class="input" list="school-list" placeholder="Start typing your school's name" autocomplete="off">
-      <datalist id="school-list"></datalist>
+      <div class="combo">
+        <input id="school-q" class="input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="school-list" placeholder="Start typing your school's name" autocomplete="off" spellcheck="false">
+        <ul id="school-list" class="combo-list" role="listbox" aria-label="Matching schools" hidden></ul>
+      </div>
       <p class="help" id="school-help">All <span id="n-schools">156</span> New Jersey schools in the U.S. Department of Education's College Scorecard.</p>
     </div>
     <div class="field">
@@ -104,8 +106,8 @@
   </div>
   <p class="notices" id="notices"></p>
 </footer>
-<script src="pages.js?v=20261206b"></script>
-<script src="taxcalc.js?v=20261206b"></script>
-<script src="students.js?v=20261206b"></script>
+<script src="pages.js?v=20261206f"></script>
+<script src="taxcalc.js?v=20261206f"></script>
+<script src="students.js?v=20261206f"></script>
 </body>
 </html>

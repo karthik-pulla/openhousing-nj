@@ -66,13 +66,87 @@
     $("stu-results").innerHTML = '<p class="muted">The data couldn’t be loaded (' + esc(e.message) + ").</p>";
   });
 
+  // School search: a custom list (the browser's own <datalist> doesn't show in every browser).
+  var ALL = [], hits = [], active = -1;
+  // Common nicknames and former names that initials can't produce (matched like any other word).
+  var ALIASES = {
+    "Rutgers University-New Brunswick": "RU RUNB Rutgers NB", "Rutgers University-Newark": "RUN Rutgers Newark", "Rutgers University-Camden": "RUC",
+    "Montclair State University": "Montclair", "Stevens Institute of Technology": "Stevens SIT Hoboken",
+    "Stockton University": "Richard Stockton College", "Thomas Edison State University": "TESC Thomas Edison State College",
+    "Middlesex College": "Middlesex County College MCC", "UCNJ Union College of Union County New Jersey": "Union County College UCC",
+    "Saint Peter's University": "Saint Peters College St Peters", "Saint Elizabeth University": "College of Saint Elizabeth St Elizabeth",
+    "Rowan College of South Jersey-Gloucester Campus": "Rowan College at Gloucester County RCGC",
+    "Rowan College of South Jersey-Cumberland Campus": "Cumberland County College",
+    "Felician University": "Felician College", "Caldwell University": "Caldwell College", "Georgian Court University": "Georgian Court College",
+    "Centenary University": "Centenary College", "Seton Hall University": "SHU", "Fairleigh Dickinson University-Florham Campus": "FDU Florham Madison",
+    "Fairleigh Dickinson University-Metropolitan Campus": "FDU Metro Teaneck", "William Paterson University of New Jersey": "WPU William Patterson Willy P"
+  };
+  var STOP = { of: 1, the: 1, and: 1, at: 1, for: 1, in: 1, de: 1 };
+  function norm(t) { return t.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim(); }
+  /* Initials worked out from a name: all words (TCONJ), skipping small words (NJIT, FDU), keeping a leading "The" (TCNJ),
+     for the full name and for the part before the campus ("Rutgers University-New Brunswick" -> RU, RUNB). */
+  function acronyms(name) {
+    var out = {}, parts = [name, name.split(/\s*-\s*/)[0]];
+    parts.forEach(function (p) {
+      var w = norm(p).split(" ").filter(Boolean);
+      if (w.length < 2) return;
+      var all = w.map(function (x) { return x[0]; }).join("");
+      var noStop = w.filter(function (x) { return !STOP[x]; }).map(function (x) { return x[0]; }).join("");
+      var lead = w.filter(function (x, i) { return i === 0 || !STOP[x]; }).map(function (x) { return x[0]; }).join("");
+      [all, noStop, lead].forEach(function (a) { if (a.length >= 2) out[a] = 1; });
+    });
+    var campus = name.split(/\s*-\s*/)[1];
+    if (campus) { var cw = norm(campus).split(" ").filter(function (x) { return x && !STOP[x] && x !== "campus"; }); if (cw.length >= 2) out[cw.map(function (x) { return x[0]; }).join("")] = 1; }
+    return Object.keys(out);
+  }
   function fillSchools() {
-    var list = Object.keys(SCHOOL).map(function (k) { return SCHOOL[k]; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
-    $("n-schools").textContent = list.length;
-    $("school-list").innerHTML = list.map(function (s) {
-      var label = s.name + " (" + s.city + ")"; NAME_TO_ID[label.toLowerCase()] = s.unitid; NAME_TO_ID[s.name.toLowerCase()] = NAME_TO_ID[s.name.toLowerCase()] || s.unitid;
-      return '<option value="' + esc(label) + '"></option>';
-    }).join("");
+    ALL = Object.keys(SCHOOL).map(function (k) { return SCHOOL[k]; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    $("n-schools").textContent = ALL.length;
+    ALL.forEach(function (s) {
+      NAME_TO_ID[(s.name + " (" + s.city + ")").toLowerCase()] = s.unitid;
+      s._hay = norm(s.name + " " + s.city + " " + (ALIASES[s.name] || ""));
+      s._ali = norm(ALIASES[s.name] || "").split(" ").filter(function (x) { return x && x.length <= 6; });
+      s._acr = acronyms(s.name).concat(s._ali);
+    });
+  }
+  function search(q) {
+    var words = norm(q).split(" ").filter(Boolean);
+    if (!words.length) return ALL.slice();
+    var score = function (s) {
+      var sc = 0;
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i], inHay = s._hay.indexOf(w) >= 0, acrEq = s._acr.indexOf(w) >= 0;
+        var acrPre = w.length >= 2 && s._acr.some(function (a) { return a.indexOf(w) === 0; });
+        if (!inHay && !acrPre) return -1;
+        sc += s._ali.indexOf(w) >= 0 ? 4 : acrEq ? 3 : (s._hay.indexOf(w) === 0 || s._hay.indexOf(" " + w) >= 0) ? 2 : 1;
+      }
+      return sc;
+    };
+    return ALL.map(function (s) { return [s, score(s)]; }).filter(function (p) { return p[1] >= 0; })
+      .sort(function (a, b) { return b[1] - a[1] || a[0].name.localeCompare(b[0].name); }).map(function (p) { return p[0]; });
+  }
+  function openList(q) {
+    hits = search(q); active = hits.length ? 0 : -1;
+    var ul = $("school-list");
+    ul.innerHTML = hits.length ? hits.slice(0, 60).map(function (s, i) {
+      return '<li role="option" id="sch-' + s.unitid + '" data-id="' + s.unitid + '"' + (i === active ? ' aria-selected="true"' : "") + "><b>" + esc(s.name) + "</b><small>" + esc(s.city) + (s.ownership ? " · " + esc(s.ownership) : "") + "</small></li>";
+    }).join("") + (hits.length > 60 ? '<li class="more" aria-disabled="true">' + (hits.length - 60) + " more: keep typing</li>" : "")
+      : '<li class="more" aria-disabled="true">No New Jersey school matches. Try part of the name or the town.</li>';
+    ul.hidden = false; $("school-q").setAttribute("aria-expanded", "true");
+    $("school-q").setAttribute("aria-activedescendant", active >= 0 ? "sch-" + hits[active].unitid : "");
+  }
+  function closeList() { $("school-list").hidden = true; $("school-q").setAttribute("aria-expanded", "false"); }
+  function moveActive(d) {
+    if (!hits.length) return;
+    active = (active + d + Math.min(hits.length, 60)) % Math.min(hits.length, 60);
+    document.querySelectorAll("#school-list [role=option]").forEach(function (li, i) { if (i === active) { li.setAttribute("aria-selected", "true"); li.scrollIntoView({ block: "nearest" }); } else li.removeAttribute("aria-selected"); });
+    $("school-q").setAttribute("aria-activedescendant", "sch-" + hits[active].unitid);
+  }
+  function pickSchool(id) {
+    id = Number(id); if (!SCHOOL[id]) return;
+    closeList();
+    $("school-q").value = SCHOOL[id].name + " (" + SCHOOL[id].city + ")";
+    if (id !== S.unitid) { S.unitid = id; S.prog = ""; S.open = null; S.showAll = {}; fillPrograms(); render(); }
   }
   function fillCounties() {
     var c = []; D.towns.forEach(function (t) { if (c.indexOf(t.county) < 0) c.push(t.county); }); c.sort();
@@ -274,17 +348,18 @@
   }
 
   // ------------------------------------------------------------------ events and address
-  function setSchoolFromInput() {
-    var v = $("school-q").value.trim().toLowerCase(), id = NAME_TO_ID[v];
-    if (!id) {                                               // unique partial match
-      var m = Object.keys(SCHOOL).filter(function (k) { return SCHOOL[k].name.toLowerCase().indexOf(v) >= 0; });
-      if (v.length >= 3 && m.length === 1) id = Number(m[0]);
-    }
-    if (id && id !== S.unitid) { S.unitid = id; S.prog = ""; S.open = null; S.showAll = {}; $("school-q").value = SCHOOL[id].name + " (" + SCHOOL[id].city + ")"; fillPrograms(); render(); }
-  }
   function wire() {
-    $("school-q").addEventListener("change", setSchoolFromInput);
-    $("school-q").addEventListener("input", function () { var v = $("school-q").value.toLowerCase(); if (NAME_TO_ID[v]) setSchoolFromInput(); });
+    var q = $("school-q");
+    q.addEventListener("input", function () { openList(q.value); });
+    q.addEventListener("focus", function () { q.select(); openList(NAME_TO_ID[q.value.toLowerCase()] ? "" : q.value); });
+    q.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") { if ($("school-list").hidden) openList(q.value); else moveActive(1); e.preventDefault(); }
+      else if (e.key === "ArrowUp") { moveActive(-1); e.preventDefault(); }
+      else if (e.key === "Enter") { if (!$("school-list").hidden && active >= 0) { pickSchool(hits[active].unitid); e.preventDefault(); } }
+      else if (e.key === "Escape") { closeList(); }
+    });
+    $("school-list").addEventListener("mousedown", function (e) { var li = e.target.closest("[data-id]"); if (li) { e.preventDefault(); pickSchool(li.dataset.id); } });
+    document.addEventListener("click", function (e) { if (!e.target.closest(".combo")) { closeList(); if (S.unitid && !NAME_TO_ID[q.value.toLowerCase()]) q.value = SCHOOL[S.unitid].name + " (" + SCHOOL[S.unitid].city + ")"; } });
     $("prog").addEventListener("change", function () { S.prog = $("prog").value; S.open = null; render(); });
     document.querySelectorAll("[data-hz]").forEach(function (b) {
       b.addEventListener("click", function () { S.hz = Number(b.dataset.hz); document.querySelectorAll("[data-hz]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); fillPrograms(); render(); });

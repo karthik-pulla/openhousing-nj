@@ -161,6 +161,16 @@ main.stu{max-width:980px}
 .dp-custom[hidden]{display:none}
 .dp-custom .input{width:76px}
 .stu-empty{margin:18px 0}
+.combo{position:relative}
+.combo-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;max-height:320px;overflow:auto;list-style:none;margin:0!important;padding:4px!important;
+  background:var(--bg);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg,0 18px 40px -16px rgba(0,0,0,.35))}
+.combo-list[hidden]{display:none}
+.combo-list li{margin:0!important;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px;line-height:1.35}
+.combo-list li b{display:block;font-weight:600}
+.combo-list li small{color:var(--muted);font-size:12px}
+.combo-list li[aria-selected="true"],.combo-list li:hover{background:var(--accent-soft)}
+.combo-list li.more{cursor:default;color:var(--muted);font-size:12.5px}
+.combo-list li.more:hover{background:none}
 a.src{font-size:.78em;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);padding:1px 6px;border-radius:999px;text-decoration:none;white-space:nowrap;vertical-align:1px}
 a.src:hover{text-decoration:underline}
 .stu-sum{margin-top:18px}
