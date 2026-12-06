@@ -68,23 +68,34 @@
 
   // School search: a custom list (the browser's own <datalist> doesn't show in every browser).
   var ALL = [], hits = [], active = -1;
-  // Common nicknames and former names that initials can't produce (matched like any other word).
+  // Common nicknames and former names that initials can't produce, keyed by College Scorecard ID.
   var ALIASES = {
-    "Rutgers University-New Brunswick": "RU RUNB Rutgers NB", "Rutgers University-Newark": "RUN Rutgers Newark", "Rutgers University-Camden": "RUC",
-    "Montclair State University": "Montclair", "Stevens Institute of Technology": "Stevens SIT Hoboken",
-    "Stockton University": "Richard Stockton College", "Thomas Edison State University": "TESC Thomas Edison State College",
-    "Middlesex College": "Middlesex County College MCC", "UCNJ Union College of Union County New Jersey": "Union County College UCC",
-    "Saint Peter's University": "Saint Peters College St Peters", "Saint Elizabeth University": "College of Saint Elizabeth St Elizabeth",
-    "Rowan College of South Jersey-Gloucester Campus": "Rowan College at Gloucester County RCGC",
-    "Rowan College of South Jersey-Cumberland Campus": "Cumberland County College",
-    "Felician University": "Felician College", "Caldwell University": "Caldwell College", "Georgian Court University": "Georgian Court College",
-    "Centenary University": "Centenary College", "Seton Hall University": "SHU", "Fairleigh Dickinson University-Florham Campus": "FDU Florham Madison",
-    "Fairleigh Dickinson University-Metropolitan Campus": "FDU Metro Teaneck", "William Paterson University of New Jersey": "WPU William Patterson Willy P"
+    186380: "RU RUNB NB",
+    186399: "RUN",
+    186371: "RUC",
+    185590: "Montclair",
+    186867: "Stevens SIT Hoboken",
+    186876: "Richard Stockton College",
+    187046: "TESC Thomas Edison State College",
+    185536: "Middlesex County College MCC",
+    187198: "Union County College UCC",
+    186432: "Saint Peters College St Peters",
+    186618: "College of Saint Elizabeth St Elizabeth",
+    184791: "Rowan College at Gloucester County RCGC",
+    184205: "Cumberland County College",
+    184612: "Felician College",
+    183910: "Caldwell College",
+    184773: "Georgian Court College",
+    183974: "Centenary College",
+    186584: "SHU",
+    184694: "FDU Florham Madison",
+    184603: "FDU Metro Teaneck",
+    187444: "WPU William Patterson Willy P"
   };
   var STOP = { of: 1, the: 1, and: 1, at: 1, for: 1, in: 1, de: 1 };
   function norm(t) { return t.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim(); }
   /* Initials worked out from a name: all words (TCONJ), skipping small words (NJIT, FDU), keeping a leading "The" (TCNJ),
-     for the full name and for the part before the campus ("Rutgers University-New Brunswick" -> RU, RUNB). */
+     for the full name and for the part before the campus ("Fairleigh Dickinson University-Florham Campus" -> FDU, FDUFC). */
   function acronyms(name) {
     var out = {}, parts = [name, name.split(/\s*-\s*/)[0]];
     parts.forEach(function (p) {
@@ -104,8 +115,8 @@
     $("n-schools").textContent = ALL.length;
     ALL.forEach(function (s) {
       NAME_TO_ID[(s.name + " (" + s.city + ")").toLowerCase()] = s.unitid;
-      s._hay = norm(s.name + " " + s.city + " " + (ALIASES[s.name] || ""));
-      s._ali = norm(ALIASES[s.name] || "").split(" ").filter(function (x) { return x && x.length <= 6; });
+      s._hay = norm(s.name + " " + s.city + " " + (ALIASES[s.unitid] || ""));
+      s._ali = norm(ALIASES[s.unitid] || "").split(" ").filter(function (x) { return x && x.length <= 6; });
       s._acr = acronyms(s.name).concat(s._ali);
     });
   }

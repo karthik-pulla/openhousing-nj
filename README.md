@@ -148,7 +148,7 @@ Tax brackets, the standard deduction, the Social Security wage base and NJ payro
 
 ### Changing the website's code
 
-The pages load `app.js`, `app.css`, `pages.js` and `pages.css` with a version tag (`?v=20261206f`). After editing any of them, change the tag in every page in `v2/` (`index`, `map`, `methodology`, `sources`, `data`) (e.g. to today's date) so visitors' browsers load the new files instead of a cached copy. Data files don't need this; they are fetched fresh.
+The pages load `app.js`, `app.css`, `pages.js` and `pages.css` with a version tag (`?v=20261206g`). After editing any of them, change the tag in every page in `v2/` (`index`, `map`, `methodology`, `sources`, `data`) (e.g. to today's date) so visitors' browsers load the new files instead of a cached copy. Data files don't need this; they are fetched fresh.
 
 ### Changing an assumption or weight
 
