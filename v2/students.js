@@ -237,11 +237,11 @@
     $("dp-custom").hidden = S.dpMode !== "custom";
     $("dp-help").innerHTML = S.dp >= 20 ? "20% down avoids private mortgage insurance on a conventional loan " + "(" + src("pmi") + ")."
       : "Below 20% down, lenders usually add private mortgage insurance. It varies by lender and credit, so it isn’t included " + "(" + src("pmi") + ").";
-    if (!c) { out.innerHTML = '<p class="muted stu-empty">Choose your school to see your results.</p>'; $("loan-help").textContent = ""; writeHash(); return; }
+    if (!c) { out.innerHTML = '<p class="muted stu-empty">Choose your school to see your results.</p>'; $("loan-help").textContent = ""; $("stu-towns").hidden = true; writeHash(); return; }
     var la = c.loanAvail;
     $("loan-help").innerHTML = la ? "Typical federal loan payment: " + mo(la.m) + " a month on a 10-year plan (median debt " + money(la.d) + (la.from === "program" ? ", this major" : ", all graduates of this school") + ") " + src("scorecard") + ". Private loans aren’t included."
       : "The College Scorecard reports no loan figure here.";
-    if (!has(c.salary)) { out.innerHTML = '<p class="muted stu-empty">The College Scorecard doesn’t report earnings for this school. Tick "Use my own salary" to enter one.</p>'; writeHash(); return; }
+    if (!has(c.salary)) { out.innerHTML = '<p class="muted stu-empty">The College Scorecard doesn’t report earnings for this school. Tick "Use my own salary" to enter one.</p>'; $("stu-towns").hidden = true; writeHash(); return; }
 
     var pay = TaxCalc.paycheck(c.salary, D.stu.tax), gm = c.salary / 12, A = D.stu.tax.affordability;
     var list = D.towns.map(function (t) { return townCalc(t, c, pay); });
@@ -251,8 +251,13 @@
 
     var html = '<section class="stu-sum"><h2>Your summary</h2>' + summary(c, pay, cr, co, rate) + "</section>";
     html += '<div class="stu-grid">' + paycard(c, pay) + budgetcard(c, pay, gm, A) + "</div>";
-    html += townsSection(list, c, cr, co);
     out.innerHTML = html;
+    var parts = townsSection(list, c, cr, co);
+    $("stu-towns-head").innerHTML = parts.head;
+    $("stu-towns-lists").innerHTML = parts.lists;
+    var wasHidden = $("stu-towns").hidden;
+    $("stu-towns").hidden = false;
+    updateMap(list, c, cr, co, wasHidden);
     writeHash();
   }
 
@@ -321,10 +326,10 @@
         (g.length > lim ? '<button type="button" class="linkbtn more-btn" data-more="' + cat + '">Show all ' + g.length + "</button>" : "") + "</section>";
     }).join("");
     var noData = list.filter(function (x) { return !x[catKey]; }).length;
-    return '<section class="stu-towns"><h2>Where you could live</h2>' + tabs + ctrls +
-      '<p class="help">' + (k === "own" ? "Monthly cost of owning the typical home: mortgage with " + S.dp + "% down plus the average property tax bill " + src("tax") + ". Insurance and mortgage insurance aren’t included."
-        : "Median monthly rent, including utilities " + src("acs") + ".") + (noData ? " " + noData + " towns have no Census figure and are left out." : "") + " Select a town for its trend and details.</p>" +
-      '<div class="tgs">' + groups + "</div></section>";
+    return { head: tabs + ctrls +
+      '<p class="help">' + (k === "own" ? "Monthly cost of owning the typical home: mortgage with " + S.dp + "% down plus the average property tax bill " + src("tax") + ". Insurance and mortgage insurance aren\u2019t included."
+        : "Median monthly rent, including utilities " + src("acs") + ".") + (noData ? " " + noData + " towns have no Census figure." : "") + " Hover the map or select a town for its trend and details.</p>",
+      lists: '<div class="tgs">' + groups + "</div>" };
   }
   function townRow(x, k, c) {
     var t = x.t, cost = x[k], share = x[k + "Share"], open = S.open === t.geoid;
@@ -358,6 +363,141 @@
     return "<p>" + s.join(" ") + '</p><p class="tl-links"><a href="map.html#town=' + t.geoid + '">Open ' + esc(t.name) + " on the map</a></p>";
   }
 
+
+  // ------------------------------------------------------------------ map (same look as the map app)
+  var MAPBOX_TOKEN = "pk.eyJ1Ijoia2FydGhpa3B1bGxhIiwiYSI6ImNtcm54aTBpODA0MTIyenB6c3ZocmtvZDUifQ.lj2b4gjgCavNcMso7fcI6g";
+  var NJ_BOUNDS = [[-75.6, 38.92], [-73.88, 41.36]];
+  // Same diverging colors as the rest of the site: blue = affordable, reds = stretch and out of reach.
+  var CAT_COLORS = { light: { afford: "#3987e5", stretch: "#ea9a93", reach: "#892b2a" },
+                     dark:  { afford: "#3987e5", stretch: "#d75853", reach: "#f1aea8" } };
+  var map = null, mapReady = false, styleOk = false, bounds = null, hoverId = null, lastMap = null, labelPts = null;
+  function isDark() { return document.documentElement.dataset.theme === "dark"; }
+  function catColor(cat) { return CAT_COLORS[isDark() ? "dark" : "light"][cat]; }
+  function nodata() { return getComputedStyle(document.documentElement).getPropertyValue("--nodata").trim() || "#d5d8de"; }
+  function styleUrl() { return isDark() ? "mapbox://styles/mapbox/dark-v11" : "mapbox://styles/mapbox/light-v11"; }
+  function mapError(msg) { var e = $("stu-map-err"); e.hidden = false; e.textContent = msg + " The lists below show the same towns."; }
+
+  function updateMap(list, c, cr, co, firstShow) {
+    lastMap = { list: list, c: c, cr: cr, co: co, by: {} };
+    list.forEach(function (x) { lastMap.by[x.t.geoid] = x; });
+    renderLegend();
+    if (!map) { initMap(); return; }
+    if (firstShow) setTimeout(function () { map.resize(); }, 0);
+    paintMap();
+  }
+  function initMap() {
+    if (!window.mapboxgl) { mapError("The map library didn’t load."); return; }
+    mapboxgl.accessToken = MAPBOX_TOKEN;
+    try {
+      map = new mapboxgl.Map({ container: "stu-map", style: styleUrl(), bounds: NJ_BOUNDS, fitBoundsOptions: { padding: 24 }, cooperativeGestures: true });
+    } catch (e) { mapError("The map couldn’t start (" + e.message + ")."); return; }
+    map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "bottom-right");
+    map.on("style.load", function () { styleOk = true; addLayers(); });
+    fetch("data/boundaries.geojson").then(function (r) { return r.json(); }).then(function (gj) { bounds = gj; if (styleOk) addLayers(); })
+      .catch(function () { mapError("Town boundaries didn’t load."); });
+    wireMap();
+  }
+  function features() {
+    var k = S.tab === "own" ? "own" : "rent";
+    bounds.features.forEach(function (f, i) {
+      var x = lastMap && lastMap.by[f.properties.geoid], cat = x ? x[k + "Cat"] : null;
+      f.id = i; f.properties.color = cat ? catColor(cat) : null; f.properties.cat = cat || "";
+    });
+    return bounds;
+  }
+  function schoolPoint() {
+    var s = lastMap && lastMap.c.school;
+    return { type: "FeatureCollection", features: s && has(s.lat) ? [{ type: "Feature", geometry: { type: "Point", coordinates: [s.lon, s.lat] }, properties: { label: s.name } }] : [] };
+  }
+  function labels() {
+    if (labelPts) return labelPts;
+    labelPts = { type: "FeatureCollection", features: bounds.features.map(function (f) {
+      var ll = D.stu.towns[f.properties.geoid];
+      return { type: "Feature", geometry: { type: "Point", coordinates: ll ? [ll[1], ll[0]] : [0, 0] }, properties: { label: f.properties.label || "" } };
+    }) };
+    return labelPts;
+  }
+  function addLayers() {
+    if (!bounds || !lastMap) return;
+    if (map.getSource("munis")) { mapReady = true; paintMap(); return; }
+    var dark = isDark(), firstLabel = (map.getStyle().layers.find(function (l) { return l.type === "symbol"; }) || {}).id;
+    map.addSource("munis", { type: "geojson", data: features() });
+    map.addLayer({ id: "muni-fill", type: "fill", source: "munis",
+      paint: { "fill-color": ["coalesce", ["get", "color"], nodata()],
+               "fill-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0.78, 9, 0.62, 11, 0.42, 13, 0.28, 15, 0.2] } }, firstLabel);
+    map.addLayer({ id: "muni-line", type: "line", source: "munis",
+      paint: { "line-color": dark ? "#0a0d13" : "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.35, 11, 1.2] } }, firstLabel);
+    map.addLayer({ id: "muni-hover", type: "line", source: "munis",
+      paint: { "line-color": dark ? "#ffffff" : "#0b0f19", "line-width": ["case", ["boolean", ["feature-state", "hover"], false], 1.6, 0] } });
+    map.addLayer({ id: "muni-sel", type: "line", source: "munis", filter: ["==", ["get", "geoid"], S.open || ""],
+      paint: { "line-color": dark ? "#ffffff" : "#0b0f19", "line-width": 2.6 } });
+    map.addSource("muni-pts", { type: "geojson", data: labels() });
+    map.addLayer({ id: "muni-labels", type: "symbol", source: "muni-pts", minzoom: 8.5,
+      layout: { "text-field": ["get", "label"], "text-font": ["DIN Pro Medium", "Arial Unicode MS Regular"],
+                "text-size": ["interpolate", ["linear"], ["zoom"], 8.5, 10.5, 11, 13, 14, 15], "text-max-width": 7, "text-padding": 4 },
+      paint: { "text-color": dark ? "#f2f4f8" : "#141a26", "text-halo-color": dark ? "rgba(10,13,19,.9)" : "rgba(255,255,255,.95)", "text-halo-width": 1.6 } });
+    ["settlement-minor-label", "settlement-major-label"].forEach(function (id) {
+      if (!map.getLayer(id)) return;
+      var f = map.getFilter(id), notNJ = ["step", ["zoom"], true, 8.5, ["!=", ["get", "iso_3166_2"], "US-NJ"]];
+      try { map.setFilter(id, f ? ["all", f, notNJ] : notNJ); } catch (e) { /* keep the base style */ }
+    });
+    map.addSource("school", { type: "geojson", data: schoolPoint() });
+    map.addLayer({ id: "school-dot", type: "circle", source: "school",
+      paint: { "circle-radius": 7, "circle-color": dark ? "#ffffff" : "#0b0f19", "circle-stroke-width": 3, "circle-stroke-color": dark ? "#0b0f19" : "#ffffff" } });
+    map.addLayer({ id: "school-label", type: "symbol", source: "school",
+      layout: { "text-field": ["get", "label"], "text-font": ["DIN Pro Bold", "Arial Unicode MS Bold"], "text-size": 12.5, "text-offset": [0, 1.3], "text-anchor": "top", "text-max-width": 10 },
+      paint: { "text-color": dark ? "#ffffff" : "#0b0f19", "text-halo-color": dark ? "rgba(10,13,19,.95)" : "rgba(255,255,255,.98)", "text-halo-width": 2 } });
+    mapReady = true;
+  }
+  function paintMap() {
+    if (!mapReady || !map.getSource("munis")) return;
+    map.getSource("munis").setData(features());
+    map.getSource("school").setData(schoolPoint());
+    map.setPaintProperty("muni-fill", "fill-color", ["coalesce", ["get", "color"], nodata()]);
+    map.setFilter("muni-sel", ["==", ["get", "geoid"], S.open || ""]);
+  }
+  function renderLegend() {
+    if (!lastMap) return;
+    var own = S.tab === "own", cnt = own ? lastMap.co : lastMap.cr, total = D.towns.length, nd = total - cnt.n;
+    $("stu-legend").innerHTML = "<h3>Could you afford " + (own ? "to own? (" + S.dp + "% down)" : "the rent?") + "</h3>" +
+      '<div class="cats">' + ["afford", "stretch", "reach"].map(function (cat) {
+        return '<div><i style="background:' + catColor(cat) + '"></i>' + CAT[cat] + ' <span class="lc">' + cnt[cat] + "</span></div>";
+      }).join("") + "</div>" + (nd ? '<div class="nd"><i aria-hidden="true"></i>Not enough data (' + nd + ")</div>" : "") +
+      '<p class="note">Housing cost as a share of your income: 30% or less, 30–50%, over 50% ' + src("hud") + ". Dot = your school.</p>";
+  }
+  function wireMap() {
+    var tip = $("stu-tip");
+    map.on("mousemove", "muni-fill", function (e) {
+      var f = e.features && e.features[0]; if (!f || !lastMap) return;
+      map.getCanvas().style.cursor = "pointer";
+      if (hoverId !== null && hoverId !== f.id) map.setFeatureState({ source: "munis", id: hoverId }, { hover: false });
+      hoverId = f.id; map.setFeatureState({ source: "munis", id: hoverId }, { hover: true });
+      var x = lastMap.by[f.properties.geoid]; if (!x) return;
+      var k = S.tab === "own" ? "own" : "rent", cat = x[k + "Cat"];
+      tip.innerHTML = "<b>" + esc(x.t.name) + "</b><span>" + esc(x.t.county) + " County" + (has(x.mi) ? " · " + Math.round(x.mi) + " mi from campus" : "") + "</span>" +
+        (cat ? "<span class='tv'><i class='dot' style='background:" + catColor(cat) + "'></i>" + (k === "own" ? "Owning" : "Rent") + ": <b>" + mo(x[k]) + "/mo</b> · " + pct(x[k + "Share"]) + " of income</span><span>" + CAT[cat] + "</span>"
+             : "<span>Not enough data</span>");
+      tip.style.display = "block";
+      var cw = map.getCanvas().clientWidth, ch = map.getCanvas().clientHeight, px = e.point.x + 14, py = e.point.y + 14;
+      if (px + tip.offsetWidth > cw - 8) px = e.point.x - tip.offsetWidth - 14;
+      if (py + tip.offsetHeight > ch - 8) py = e.point.y - tip.offsetHeight - 14;
+      tip.style.left = px + "px"; tip.style.top = py + "px";
+    });
+    map.on("mouseleave", "muni-fill", function () {
+      map.getCanvas().style.cursor = "";
+      if (hoverId !== null) map.setFeatureState({ source: "munis", id: hoverId }, { hover: false });
+      hoverId = null; tip.style.display = "none";
+    });
+    map.on("click", "muni-fill", function (e) {
+      var f = e.features && e.features[0], x = f && lastMap && lastMap.by[f.properties.geoid]; if (!x) return;
+      var cat = x[(S.tab === "own" ? "own" : "rent") + "Cat"];
+      S.open = x.t.geoid; if (cat) S.showAll[cat] = true; if (S.county && S.county !== x.t.county) S.county = "";
+      render();
+      var row = document.querySelector('[data-town="' + x.t.geoid + '"]');
+      if (row) { row.scrollIntoView({ behavior: "smooth", block: "center" }); row.focus({ preventScroll: true }); }
+    });
+  }
+
   // ------------------------------------------------------------------ events and address
   function wire() {
     var q = $("school-q");
@@ -382,12 +522,15 @@
     });
     $("dp-n").addEventListener("input", function () { if (S.dpMode === "custom") { S.dp = clampDp($("dp-n").value); render(); } });
     $("loan-on").addEventListener("change", function () { S.loans = $("loan-on").checked; render(); });
-    $("stu-results").addEventListener("click", function (e) {
+    $("main").addEventListener("click", function (e) {
       var tb = e.target.closest("[data-tab]"); if (tb) { S.tab = tb.dataset.tab; S.showAll = {}; render(); return; }
       var mb = e.target.closest("[data-more]"); if (mb) { S.showAll[mb.dataset.more] = true; render(); return; }
       var tw = e.target.closest("[data-town]"); if (tw) { S.open = S.open === tw.dataset.town ? null : tw.dataset.town; render(); var f = document.querySelector('[data-town="' + tw.dataset.town + '"]'); if (f) f.focus({ preventScroll: true }); }
     });
-    $("stu-results").addEventListener("change", function (e) {
+    $("stu-reset").addEventListener("click", function () { if (map) map.fitBounds(NJ_BOUNDS, { padding: 24, duration: 700 }); });
+    var tb = $("theme-btn");
+    if (tb) tb.addEventListener("click", function () { setTimeout(function () { if (map) { mapReady = false; styleOk = false; map.setStyle(styleUrl()); } if (lastMap) renderLegend(); }, 0); });
+    $("main").addEventListener("change", function (e) {
       if (e.target.id === "sort") { S.sort = e.target.value; render(); }
       if (e.target.id === "county") { S.county = e.target.value; S.showAll = {}; render(); }
     });

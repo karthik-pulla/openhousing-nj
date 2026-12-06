@@ -218,6 +218,26 @@ span.sp{width:64px}
 .tl-links{font-size:12.5px}
 .more-btn{margin:8px 6px 4px;font-size:13px}
 .stu-notes{margin-top:34px}
+/* student map: same widgets as the map app (legend, tooltip, reset button), in a framed panel */
+.stu-map{position:relative;height:540px;margin:12px 0 16px;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--bg2)}
+.stu-map #stu-map{position:absolute;inset:0}
+.stu-map .float-btn{left:14px;top:14px}
+.stu-map .legend{left:14px;bottom:24px;top:auto;right:auto;max-width:270px}
+.stu-map .legend .lc{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+.stu-map .legend .cats div{font-size:12.5px}
+.stu-map .legend .note{display:block;line-height:1.45}
+.stu-map .tip span{display:block;color:var(--muted)}
+.stu-map .tip .tv{color:var(--text);margin-top:4px;display:flex;align-items:center;gap:6px}
+.stu-map .tip .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.map-fallback{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:340px;text-align:center;font-size:13.5px;color:var(--muted)}
+.map-fallback[hidden]{display:none}
+.stu-towns[hidden]{display:none}
+@media (max-width:640px){
+  .stu-map{height:440px}
+  .stu-map .legend{left:auto;right:10px;top:10px;bottom:auto;max-width:190px;padding:8px 10px}
+  .stu-map .legend .note{display:none}
+  .stu-map .float-btn{left:10px;top:10px}
+}
 @media (max-width:860px){ .tgs{grid-template-columns:1fr} }
 @media (max-width:640px){ .stu-form,.stu-grid{grid-template-columns:1fr} .stu-form{padding:14px} }
 

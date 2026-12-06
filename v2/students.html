@@ -13,8 +13,9 @@
     document.documentElement.dataset.theme = t;
   })();
 </script>
-<link href="app.css?v=20261206g" rel="stylesheet">
-<link href="pages.css?v=20261206g" rel="stylesheet">
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.6.0/mapbox-gl.css" rel="stylesheet">
+<link href="app.css?v=20261206i" rel="stylesheet">
+<link href="pages.css?v=20261206i" rel="stylesheet">
 </head>
 <body class="page">
 <a class="skip" href="#main">Skip to content</a>
@@ -86,6 +87,21 @@
     <p class="muted stu-empty">Choose your school to see your results.</p>
   </div>
 
+  <section class="stu-towns" id="stu-towns" aria-label="Where you could live" hidden>
+    <h2>Where you could live</h2>
+    <div id="stu-towns-head"></div>
+    <div class="stu-map" id="stu-mapwrap">
+      <div id="stu-map" role="region" aria-label="Map of New Jersey towns colored by whether you could afford them. The lists below have the same information."></div>
+      <button type="button" class="float-btn" id="stu-reset" aria-label="Zoom back out to all of New Jersey">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>New Jersey
+      </button>
+      <div class="legend" id="stu-legend" aria-label="Map legend"></div>
+      <div class="tip" id="stu-tip" aria-hidden="true"></div>
+      <p class="map-fallback" id="stu-map-err" hidden></p>
+    </div>
+    <div id="stu-towns-lists"></div>
+  </section>
+
   <section class="stu-notes" aria-label="How this works">
     <h2>How this works</h2>
     <ul>
@@ -106,8 +122,9 @@
   </div>
   <p class="notices" id="notices"></p>
 </footer>
-<script src="pages.js?v=20261206g"></script>
-<script src="taxcalc.js?v=20261206g"></script>
-<script src="students.js?v=20261206g"></script>
+<script src="pages.js?v=20261206i"></script>
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.6.0/mapbox-gl.js"></script>
+<script src="taxcalc.js?v=20261206i"></script>
+<script src="students.js?v=20261206i"></script>
 </body>
 </html>
