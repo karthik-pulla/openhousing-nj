@@ -5,7 +5,7 @@
 ## What it does
 
 1. Runs on the **20th of every month at 14:00 UTC**, after Zillow's monthly release on the 16th, so a fresh weekly mortgage rate is available. You can also run it by hand: **Actions → Monthly data refresh → Run workflow**.
-2. Checks that the three API key secrets exist.
+2. Checks that the three API key secrets exist. A fourth, `SCORECARD_API_KEY` (College Scorecard, free from https://api.data.gov/signup/), is optional: without it the shared, rate-limited DEMO_KEY is used.
 3. Installs the pinned Python packages from `requirements.txt`.
 4. Restores the download cache (`data/raw/`), so reruns don't hit the sources again and the 95 MB Zillow file is reused when it hasn't changed.
 5. Runs `python scripts/refresh_data.py`: geography → every source → index → **validation** → publish. Publishing also adds the release to `data/archive/` (dated copy, `index.json`, `CHANGELOG.md`) and rebuilds the per-town change history, so the archive is committed with the data.

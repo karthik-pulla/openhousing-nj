@@ -244,6 +244,14 @@ Warnings, which don't block publication, cover score changes of more than 15 poi
 10. **Obligations** are DCA's October 2024 calculations, not adopted or court-approved figures, and not construction outcomes.
 11. **Zillow crosswalk** (when enabled) maps postal-style place names to municipalities; community regions are approximations of municipal areas.
 
+## 10a. Student calculator (`v2/students.html`; not part of any score)
+
+**Earnings and debt:** U.S. Department of Education College Scorecard ([`pipeline/fetchers/scorecard.py`](pipeline/fetchers/scorecard.py)), every operating NJ institution (156) and each school × 4-digit CIP × credential level it reports (4,409; 1,216 with 1-year earnings). Earnings = median for federally aided completers working and not enrolled, 1 or 4 years after completing (Treasury records; cohorts and inflation year read from the Scorecard data dictionary each run). Suppressed program earnings fall back to the school-wide median, labelled. Debt = median Stafford + Grad PLUS debt and its 10-year estimated monthly payment (program), or median completer debt (school); private loans excluded.
+
+**Take-home pay** ([`pipeline/students.py`](pipeline/students.py) and [`v2/taxcalc.js`](v2/taxcalc.js), tested to agree): **single filer, living and working in New Jersey, wages only**, federal standard deduction, NJ $1,000 exemption, no pre-tax deductions. Federal brackets (IRS 2026 inflation adjustments), Social Security 6.2% to the wage base and Medicare 1.45% + 0.9% over $200,000 (IRS Topic 751), NJ single rate schedule (Division of Taxation, Table A), NJ worker UI + WF/SWF and TDI + FLI contributions to their 2026 wage bases (NJ DOL). Values and URLs: `data/static/taxes/tax_rules_2026.json`.
+
+**Affordability:** monthly housing cost ÷ gross monthly salary; ≤ 30% affordable, 30–50% stretch, > 50% out of reach (HUD cost burden / severe cost burden, CHAS background). Owning = amortized mortgage on `home_value` (user's down payment, 30-year fixed at the published rate) + average property tax; renting = median gross rent. Mortgage insurance, homeowners insurance, HOA fees, maintenance and owner utilities excluded (PMI noted below 20% down; CFPB). Trends are past only (§3.6) plus Fourth Round prospective need; no forecasts. Distance = great-circle miles from the Scorecard campus coordinates to each town's polygon centroid.
+
 ## 11. Release archive
 
 Each publish keeps a dated copy (`data/archive/releases/<YYYY-MM-DD, NJ time>/openhousing_nj.csv.gz` and its manifest), regenerates `data/archive/index.json` and `CHANGELOG.md` (sources whose data period changed, how many ranks moved, new or removed columns), and writes `data/published/town_changes.web.json` with tracked fields for every town in every release. Older releases are never modified. Code is MIT-licensed; OpenHousing's data work is CC BY 4.0 and source data keeps its own terms (`data/LICENSE.md`, `CITATION.cff`).

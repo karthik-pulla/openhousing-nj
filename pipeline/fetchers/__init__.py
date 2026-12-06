@@ -3,7 +3,7 @@
 Order matters only where noted: zillow rebuilds its crosswalk from the file
 it downloads, so it runs after geography.
 """
-from . import acs, acs_history, acs_trend, fourth_round, fred, hud, nzlud, property_tax, zillow
+from . import acs, acs_history, acs_trend, fourth_round, fred, hud, nzlud, property_tax, scorecard, zillow
 
 FETCHERS = {
     "acs": acs.fetch,
@@ -15,4 +15,5 @@ FETCHERS = {
     "fred": fred.fetch,
     "nzlud": nzlud.fetch,
     "fourth_round": fourth_round.fetch,
+    "scorecard": scorecard.fetch,
 }

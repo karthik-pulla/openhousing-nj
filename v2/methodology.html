@@ -13,8 +13,8 @@
     document.documentElement.dataset.theme = t;
   })();
 </script>
-<link href="app.css?v=20261123a" rel="stylesheet">
-<link href="pages.css?v=20261123a" rel="stylesheet">
+<link href="app.css?v=20261206b" rel="stylesheet">
+<link href="pages.css?v=20261206b" rel="stylesheet">
 </head>
 <body class="page">
 <a class="skip" href="#main">Skip to content</a>
@@ -30,6 +30,7 @@
       <a href="methodology.html" aria-current="page">Methodology</a>
       <a href="sources.html">Sources</a>
       <a href="data.html">Data</a>
+      <a href="students.html">Students</a>
     </nav>
     <button type="button" class="iconbtn" id="theme-btn" aria-label="Switch between light and dark theme">
       <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -57,6 +58,7 @@
     <li><a href="#over-time">Affordability over time</a></li>
     <li><a href="#regions">Counties and regions</a></li>
     <li><a href="#advanced">Changing the assumptions</a></li>
+    <li><a href="#students">The student calculator</a></li>
     <li><a href="#barriers">Barriers: zoning and obligations</a></li>
     <li><a href="#limits">What this can't tell you</a></li>
     <li><a href="#sources">Sources</a></li>
@@ -150,6 +152,24 @@
   </div>
   <p>These are the state's <strong>calculated</strong> numbers. Municipalities could adopt different numbers through the law's dispute-resolution process, so a town's final obligation may differ. They are obligations, not records of homes built: OpenHousing has no construction data and <strong>never describes a town as having met or not met its obligation</strong>.</p>
 
+  <h2 id="students">The student calculator</h2>
+  <p>The <a href="students.html">Students</a> page asks: with what recent graduates of your school and major earn, where in New Jersey could you afford to live? It doesn't change any town's score.</p>
+  <h3>Earnings and student loans</h3>
+  <p>From the U.S. Department of Education's <a href="https://collegescorecard.ed.gov/data/">College Scorecard</a>, for every New Jersey school that takes federal student aid. Earnings are the median for graduates who received federal aid and were working and not enrolled, 1 year or 4 years after completing, from Treasury tax records and adjusted for inflation by the Department (<span id="sc-cohort"></span>). Figures are by school and by major (4-digit field of study) and degree level. When the Scorecard suppresses a major's earnings because too few graduates reported, the page uses the school-wide median and says so. Student loan figures are the median federal loan debt and its estimated monthly payment on a 10-year plan; private loans aren't counted.</p>
+  <h3>Taxes: the constraint</h3>
+  <div class="callout"><p><strong>The calculator assumes a single filer who lives and works in New Jersey,</strong> earns wages only, takes the federal standard deduction and New Jersey's $1,000 exemption, and has no pre-tax deductions. Someone who works in New York or Pennsylvania pays that state's tax and gets a New Jersey credit for it, so their take-home pay will differ. Retirement and health-insurance deductions would lower both taxes and take-home pay. New Jersey has no local wage tax for residents.</p></div>
+  <ul>
+    <li><strong>Federal income tax:</strong> the IRS's <span class="ty"></span> brackets and standard deduction (<a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill">IRS</a>).</li>
+    <li><strong>Social Security and Medicare:</strong> 6.2% up to the wage base and 1.45%, plus 0.9% on wages over $200,000 (<a href="https://www.irs.gov/taxtopics/tc751">IRS Topic 751</a>).</li>
+    <li><strong>New Jersey income tax:</strong> the Division of Taxation's rate schedule for single filers (<a href="https://www.nj.gov/treasury/taxation/pdf/current/njtaxratesch.pdf">NJ Treasury</a>) and the $1,000 regular exemption (<a href="https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf">NJ-1040 instructions</a>).</li>
+    <li><strong>New Jersey payroll contributions:</strong> unemployment, workforce, disability and family leave insurance withheld from workers' pay (<a href="https://www.nj.gov/labor/ea/employer-services/rate-info/">NJ Department of Labor</a>).</li>
+  </ul>
+  <p>Every value and its source is in <code>data/static/taxes/</code>, updated once a year. The page and the pipeline use the same formulas, and a test checks that they agree.</p>
+  <h3>Which towns you could afford</h3>
+  <p>For every town: owning = the mortgage on the typical home (your down payment, 30-year fixed at the current rate) plus the average property tax bill; renting = the median gross rent. Each is divided by your monthly income before taxes and sorted using HUD's definitions (<a href="https://www.huduser.gov/portal/datasets/cp/CHAS/bg_chas.html">HUD</a>): <strong>affordable</strong> at 30% or less, <strong>stretch</strong> above 30% (cost burdened) up to 50%, <strong>out of reach</strong> above 50% (severely cost burdened). Insurance, utilities for owners, HOA fees and maintenance aren't included. Below 20% down, lenders usually require private mortgage insurance (<a href="https://www.consumerfinance.gov/ask-cfpb/what-is-private-mortgage-insurance-en-122/">CFPB</a>); its cost depends on the lender and your credit, so it isn't included either, and the page says so. "Distance from campus" is a straight line from the school's location to the town's center.</p>
+  <h3>Trends</h3>
+  <p>Each town shows its past, not a forecast: price-to-income and rent-to-income in every Census release since 2005–2009 (see <a href="#over-time">Affordability over time</a>) and the state's official 2025–2035 target for new affordable homes. OpenHousing doesn't predict prices.</p>
+
   <h2 id="limits">What this can't tell you</h2>
   <ul>
     <li><strong>Small towns have large survey errors.</strong> Census estimates for towns with a few hundred residents can be far off; check the confidence flag.</li>
@@ -173,11 +193,11 @@
 <footer class="foot">
   <div class="foot-in">
     <span>OpenHousing NJ · free and open</span>
-    <nav aria-label="Footer"><a href="map.html">Map</a><a href="methodology.html">Methodology</a><a href="sources.html">Sources</a><a href="data.html">Data</a></nav>
+    <nav aria-label="Footer"><a href="map.html">Map</a><a href="methodology.html">Methodology</a><a href="sources.html">Sources</a><a href="data.html">Data</a><a href="students.html">Students</a></nav>
   </div>
   <p class="notices" id="notices"></p>
 </footer>
-<script src="pages.js?v=20261123a"></script>
+<script src="pages.js?v=20261206b"></script>
 
 <script>
 (function () {
@@ -226,6 +246,11 @@
     $("unscored-text").textContent = "Currently: " + (sc.ownership.unscored.length ? "no ownership score for " + sc.ownership.unscored.join(", ") : "every town has an ownership score") +
       "; no rental score for " + sc.rental.unscored.length + " towns, mostly with very few rental homes.";
     var dcaN = (m.home_value_source_counts || {})["NJ DCA equalized average value"] || 0;
+    fetch("../data/published/students.web.json").then(function (r) { return r.json(); }).then(function (st) {
+      var c = st.cohorts || {}; var el = document.getElementById("sc-cohort");
+      if (el) el.textContent = "1 year: " + (c.program_earn_1yr || "") + "; 4 years: " + (c.program_earn_4yr || "") + "; " + (st.vintage || "");
+      document.querySelectorAll(".ty").forEach(function (x) { x.textContent = st.tax.tax_year; });
+    }).catch(function () {});
     $("dca-text").textContent = dcaN ? "This currently applies to " + dcaN + " towns." : "No town currently needs it.";
   }).catch(function (e) {
     $("updated").textContent = "The current figures couldn't be loaded (" + e.message + "). The explanations below still apply.";

@@ -1,6 +1,6 @@
 {
   "dataset": "OpenHousing NJ v2",
-  "published_at": "2026-11-20T01:17:34+00:00",
+  "published_at": "2026-12-06T22:42:52+00:00",
   "rows": 564,
   "files": {
     "csv": "data/published/openhousing_nj.csv",
@@ -12,6 +12,8 @@
     "affordability_history": "data/published/affordability_history.csv",
     "regions": "data/published/regions.csv",
     "data_dictionary": "data/published/data_dictionary.csv",
+    "college_earnings_schools": "data/published/college_earnings_schools.csv",
+    "college_earnings_programs": "data/published/college_earnings_programs.csv",
     "town_changes": "data/published/town_changes.web.json",
     "archive_index": "data/archive/index.json",
     "changelog": "data/archive/CHANGELOG.md"
@@ -273,10 +275,34 @@
         "municipalities_missing": 0,
         "missing_sample": []
       }
+    },
+    {
+      "name": "scorecard_programs",
+      "source": "U.S. Department of Education, College Scorecard",
+      "vintage": "College Scorecard data updated November 2, 2026",
+      "url": "https://collegescorecard.ed.gov/data/",
+      "attribution": "Source: U.S. Department of Education, College Scorecard (collegescorecard.ed.gov).",
+      "fetched": "2026-12-06",
+      "fetched_at": "2026-12-06T22:41:55+00:00",
+      "coverage": {
+        "rows": 4409
+      }
+    },
+    {
+      "name": "scorecard_schools",
+      "source": "U.S. Department of Education, College Scorecard",
+      "vintage": "College Scorecard data updated November 2, 2026",
+      "url": "https://collegescorecard.ed.gov/data/",
+      "attribution": "Source: U.S. Department of Education, College Scorecard (collegescorecard.ed.gov).",
+      "fetched": "2026-12-06",
+      "fetched_at": "2026-12-06T22:41:55+00:00",
+      "coverage": {
+        "rows": 156
+      }
     }
   ],
   "validation": {
-    "validated_at": "2026-11-20T01:17:34+00:00",
+    "validated_at": "2026-12-06T22:42:52+00:00",
     "passed": true,
     "errors": 0,
     "warnings": 0,
@@ -364,6 +390,18 @@
         "level": "error",
         "passed": true,
         "detail": "rent history 564 towns; county income 21 counties; 0 implausible rents"
+      },
+      {
+        "check": "students",
+        "level": "error",
+        "passed": true,
+        "detail": "156 NJ schools, 4409 programs, 1216 with 1-year earnings; 0 implausible earnings"
+      },
+      {
+        "check": "tax_rules",
+        "level": "warning",
+        "passed": true,
+        "detail": "tax rules are for 2026"
       },
       {
         "check": "freshness",

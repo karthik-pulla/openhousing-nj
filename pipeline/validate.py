@@ -268,6 +268,23 @@ def validate(df: pd.DataFrame, previous: pd.DataFrame | None, cfg: dict) -> Repo
                     f"rent history {r.geoid.nunique()} towns; county income {ctys} counties; "
                     f"{len(bad)} implausible rents")
 
+    # college-graduate calculator inputs
+    with guard(rep, "students"):
+        from .students import tax_rules
+        sp, pp = INTERIM / "scorecard_schools.csv", INTERIM / "scorecard_programs.csv"
+        if not (sp.exists() and pp.exists()):
+            rep.add("students", "error", False, "College Scorecard tables missing")
+        else:
+            sc, pg = pd.read_csv(sp), pd.read_csv(pp)
+            e = pd.concat([sc.earn_1yr, sc.earn_4yr, pg.earn_1yr, pg.earn_4yr]).dropna()
+            bad = int(((e < 5000) | (e > 500000)).sum())
+            rep.add("students", "error", len(sc) >= 100 and sc.unitid.is_unique and not bad,
+                    f"{len(sc)} NJ schools, {len(pg)} programs, {int(pg.earn_1yr.notna().sum())} with 1-year earnings; "
+                    f"{bad} implausible earnings")
+        ty = tax_rules()["tax_year"]
+        rep.add("tax_rules", "warning", dt.date.today().year - ty <= 1,
+                f"tax rules are for {ty}" + ("" if dt.date.today().year - ty <= 1 else ": update data/static/taxes/"))
+
     # freshness
     with guard(rep, "freshness"):
         stale = []
@@ -306,6 +323,8 @@ def build_manifest(df: pd.DataFrame, report: dict, published_at: str) -> dict:
                   "affordability_history": "data/published/affordability_history.csv",
                   "regions": "data/published/regions.csv",
                   "data_dictionary": "data/published/data_dictionary.csv",
+                  "college_earnings_schools": "data/published/college_earnings_schools.csv",
+                  "college_earnings_programs": "data/published/college_earnings_programs.csv",
                   "town_changes": "data/published/town_changes.web.json",
                   "archive_index": "data/archive/index.json",
                   "changelog": "data/archive/CHANGELOG.md"},
@@ -360,6 +379,8 @@ def publish(df: pd.DataFrame, report: dict) -> None:
     reg = regions.build(df)
     reg.to_csv(PUBLISHED / "regions.csv", index=False)
     (PUBLISHED / "regions.web.json").write_text(reg.to_json(orient="split", index=False, double_precision=6) + "\n")
+    from . import students
+    students.publish()
     write_json(PUBLISHED / "validation.json", report)
     manifest = build_manifest(df, report, published_at)
     write_json(MANIFEST, manifest)

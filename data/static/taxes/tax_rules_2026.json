@@ -1,0 +1,57 @@
+{
+  "_about": "Tax and payroll rules for the college-graduate calculator (v2/students.html). Hand-copied from the official pages below; each value lists where it came from. Single filer, New Jersey resident working in New Jersey, wages only. Update once a year (see README, Maintenance tasks).",
+  "tax_year": 2026,
+  "retrieved": "2026-12-06",
+  "federal_income_tax": {
+    "filing_status": "single",
+    "standard_deduction": 16100,
+    "brackets": [[0, 0.10], [12400, 0.12], [50400, 0.22], [105700, 0.24], [201775, 0.32], [256225, 0.35], [640600, 0.37]],
+    "source": "Internal Revenue Service, \"IRS releases tax inflation adjustments for tax year 2026, including amendments from the One, Big, Beautiful Bill\"",
+    "url": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill"
+  },
+  "social_security": {
+    "rate": 0.062,
+    "wage_base": 184500,
+    "source": "Internal Revenue Service, Topic no. 751, Social Security and Medicare withholding rates",
+    "url": "https://www.irs.gov/taxtopics/tc751"
+  },
+  "medicare": {
+    "rate": 0.0145,
+    "additional_rate": 0.009,
+    "additional_threshold": 200000,
+    "source": "Internal Revenue Service, Topic no. 751, Social Security and Medicare withholding rates",
+    "url": "https://www.irs.gov/taxtopics/tc751"
+  },
+  "nj_income_tax": {
+    "filing_status": "single",
+    "personal_exemption": 1000,
+    "brackets": [[0, 0.014], [20000, 0.0175], [35000, 0.035], [40000, 0.05525], [75000, 0.0637], [500000, 0.0897], [1000000, 0.1075]],
+    "source": "NJ Division of Taxation, New Jersey Tax Rate Schedules (Table A, single), in effect since tax year 2020; $1,000 regular exemption from the NJ-1040 instructions (line 6)",
+    "url": "https://www.nj.gov/treasury/taxation/pdf/current/njtaxratesch.pdf",
+    "exemption_url": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf"
+  },
+  "nj_payroll": {
+    "ui_wf_rate": 0.00425,
+    "ui_wf_wage_base": 44800,
+    "di_fli_rate": 0.0042,
+    "di_fli_wage_base": 171100,
+    "detail": "Worker contributions for January 1 to December 31, 2026: Unemployment Insurance 0.3825% + Workforce Development/Supplemental Workforce Funds 0.0425% on wages up to $44,800; Temporary Disability Insurance 0.19% + Family Leave Insurance 0.23% on wages up to $171,100.",
+    "source": "NJ Department of Labor and Workforce Development, Employer Services: Rate Information",
+    "url": "https://www.nj.gov/labor/ea/employer-services/rate-info/"
+  },
+  "affordability": {
+    "cost_burden": 0.30,
+    "severe_cost_burden": 0.50,
+    "source": "HUD Office of Policy Development and Research, CHAS: Background (cost burden = housing costs above 30% of income; severe cost burden = above 50%)",
+    "url": "https://www.huduser.gov/portal/datasets/cp/CHAS/bg_chas.html"
+  },
+  "mortgage": {
+    "standard_down_payment_pct": 20,
+    "loan_term_years": 30,
+    "pmi_note": "Private mortgage insurance is usually required on a conventional loan with less than 20% down. Its cost depends on the lender and the borrower's credit, so it is not included.",
+    "pmi_source": "Consumer Financial Protection Bureau, What is private mortgage insurance?",
+    "pmi_url": "https://www.consumerfinance.gov/ask-cfpb/what-is-private-mortgage-insurance-en-122/",
+    "dti_source": "Consumer Financial Protection Bureau, What is a debt-to-income ratio?",
+    "dti_url": "https://www.consumerfinance.gov/ask-cfpb/what-is-a-debt-to-income-ratio-en-1791/"
+  }
+}

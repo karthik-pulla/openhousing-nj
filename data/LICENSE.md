@@ -18,6 +18,8 @@ sources, each with its own conditions. Credit them too:
 | Freddie Mac Primary Mortgage Market Survey, via FRED | Copyright Freddie Mac, used with attribution; must display: "This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis." |
 | National Zoning and Land Use Database (Mleczko & Desmond, 2023) | Published openly by the authors; cite: Mleczko, Matthew, and Matthew Desmond. 2023. National Zoning and Land Use Database. https://github.com/mtmleczko/nzlud |
 | NJOGIS municipal boundaries | New Jersey open data |
+| U.S. Department of Education, College Scorecard | U.S. government work, public domain |
+| IRS, NJ Division of Taxation, NJ Department of Labor (tax rules in `data/static/taxes/`) | Government information, public domain / New Jersey public information |
 
 Zillow and Redfin data are not included (see docs/SOURCES_VERIFICATION.md).
 

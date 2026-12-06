@@ -1,36 +1,17 @@
 {
-  "run_date": "2026-11-19",
+  "run_date": "2026-12-06",
   "steps": {
-    "acs_trend": {
+    "scorecard": {
       "ok": true,
-      "seconds": 0.6,
+      "seconds": 4.6,
       "outputs": {
-        "acs_rent_history": {
-          "vintage": "ACS 5-year releases 2005-2009 to 2020-2024",
-          "rows": 9020,
-          "municipalities_covered": 564,
-          "years": [
-            2009,
-            2010,
-            2011,
-            2012,
-            2013,
-            2014,
-            2015,
-            2016,
-            2017,
-            2018,
-            2019,
-            2020,
-            2021,
-            2022,
-            2023,
-            2024
-          ]
+        "scorecard_schools": {
+          "vintage": "College Scorecard data updated November 2, 2026",
+          "rows": 156
         },
-        "acs_income_history": {
-          "vintage": "ACS 5-year releases 2005-2009 to 2020-2024",
-          "rows": 352
+        "scorecard_programs": {
+          "vintage": "College Scorecard data updated November 2, 2026",
+          "rows": 4409
         }
       }
     },

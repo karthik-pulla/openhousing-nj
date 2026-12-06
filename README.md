@@ -34,6 +34,7 @@ OpenHousing NJ is a free, open map and dataset that answers that question for ev
 | **Rank ranges** | The middle 90% of each town's rank over 1,000 redraws of the Census inputs within their margins of error |
 | **Over time** | Price-to-income and rent-to-income for every town and statewide in every ACS 5-year release since 2005–2009 |
 | **Regions** | Household-weighted summaries for the 21 counties, 6 housing regions and the state |
+| **Student calculator** | For every NJ school in the College Scorecard: graduates' median earnings by major (1 or 4 years out), take-home pay after 2026 federal and NJ taxes, and which towns a graduate could afford to rent or buy in, with past trends (`v2/students.html`) |
 | **Release archive** | Every published release kept by date (`data/archive/`), a generated changelog, and per-town change history |
 | **Town summaries** | Plain-English paragraphs assembled from fixed templates and the town's numbers. No AI writes them. |
 
@@ -59,6 +60,7 @@ pipeline/
   regions.py                 county / housing-region / statewide summaries
   dictionary.py              the data dictionary (a test fails if a column has no entry)
   archive.py                 dated release archive, changelog, per-town change history
+  students.py                student-calculator data and tax math (mirrors v2/taxcalc.js)
   summaries.py               template summaries (wording in templates/summary_templates.yaml)
   validate.py                checks; publishes only if they pass; writes data/manifest.json
 data/
@@ -72,7 +74,7 @@ data/
   manifest.json              sources, vintages, fetch times, coverage, validation results
   raw/                       cached downloads (gitignored)
 v2/                          the v2 website: index.html (home), map.html (map app), methodology.html, sources.html,
-                             data.html, dictionary.html; app.js/app.css (map + shared styles), pages.js/pages.css (text pages),
+                             data.html, dictionary.html, students.html (+ students.js, taxcalc.js); app.js/app.css (map + shared styles), pages.js/pages.css (text pages),
                              data/boundaries.geojson
 tests/                       pytest suite
 docs/                        AUTOMATION.md, SOURCES_VERIFICATION.md
@@ -140,9 +142,13 @@ See [data/crosswalks/README.md](data/crosswalks/README.md). In short: run `pytho
 
 Set `sources.zillow.cleared_for_publication: true` in `config.yaml`, add Zillow's required attribution wording where the other notices appear (site footer/Sources panel, methodology), and run the pipeline. Home values then come from Zillow where available and ACS elsewhere, with source and confidence recorded per town.
 
+### Updating the student calculator's tax rules (once a year)
+
+Tax brackets, the standard deduction, the Social Security wage base and NJ payroll rates change every January. Copy `data/static/taxes/tax_rules_<year>.json` to the new year, update each value from the official page linked next to it (IRS newsroom inflation adjustments, IRS Topic 751, NJ Division of Taxation rate schedules and NJ-1040 instructions, NJ Department of Labor rate information), update `retrieved`, and run `python -m pytest`. Validation warns when the rules are more than a year old. Earnings refresh automatically from the College Scorecard each month (`SCORECARD_API_KEY`, free from api.data.gov; without it the shared DEMO_KEY is used).
+
 ### Changing the website's code
 
-The pages load `app.js`, `app.css`, `pages.js` and `pages.css` with a version tag (`?v=20261123a`). After editing any of them, change the tag in every page in `v2/` (`index`, `map`, `methodology`, `sources`, `data`) (e.g. to today's date) so visitors' browsers load the new files instead of a cached copy. Data files don't need this; they are fetched fresh.
+The pages load `app.js`, `app.css`, `pages.js` and `pages.css` with a version tag (`?v=20261206b`). After editing any of them, change the tag in every page in `v2/` (`index`, `map`, `methodology`, `sources`, `data`) (e.g. to today's date) so visitors' browsers load the new files instead of a cached copy. Data files don't need this; they are fetched fresh.
 
 ### Changing an assumption or weight
 

@@ -29,7 +29,7 @@ def test_every_column_the_site_reads_exists():
 
 
 def test_site_reads_only_published_files():
-    paths = set(re.findall(r'"(\.\./data/[^"]+|data/[^"]+)"', APP + PAGES_JS))
+    paths = set(re.findall(r'"(\.\./data/[^"]+|data/[^"]+)"', APP + PAGES_JS + (V2 / "students.js").read_text()))
     assert paths, "no data paths found"
     for p in paths:
         # published data, the manifest, boundaries, and the state's Fourth Round report (linked, not parsed)
@@ -39,7 +39,7 @@ def test_site_reads_only_published_files():
         assert target.exists(), f"{p} does not exist (run the pipeline / build_boundaries.py)"
 
 
-@pytest.mark.parametrize("page", ["index.html", "map.html", "methodology.html", "sources.html", "data.html", "dictionary.html",
+@pytest.mark.parametrize("page", ["index.html", "map.html", "methodology.html", "sources.html", "data.html", "dictionary.html", "students.html", "students.js", "taxcalc.js",
                                   "app.js", "app.css", "pages.js", "pages.css"])
 def test_no_secrets_or_private_terms_in_site(page):
     text = (V2 / page).read_text()
@@ -67,8 +67,9 @@ def test_localstorage_is_guarded(src):
 
 def test_pages_link_to_each_other():
     """Every text page carries the same navigation: Map, Methodology, Sources, Data."""
-    for f in ("index.html", "methodology.html", "sources.html", "data.html", "dictionary.html"):
+    for f in ("index.html", "methodology.html", "sources.html", "data.html", "dictionary.html", "students.html"):
         html = (V2 / f).read_text()
+        assert 'href="students.html"' in html, f"{f} lacks a link to students.html"
         for target in ("map.html", "methodology.html", "sources.html", "data.html"):
             assert f'href="{target}"' in html, f"{f} lacks a link to {target}"
     mapp = (V2 / "map.html").read_text()

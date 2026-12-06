@@ -1,0 +1,46 @@
+{
+  "name": "scorecard_schools",
+  "fetched": "2026-12-06",
+  "fetched_at": "2026-12-06T22:41:55+00:00",
+  "key": "unitid",
+  "vintage": "College Scorecard data updated November 2, 2026",
+  "source": "U.S. Department of Education, College Scorecard",
+  "url": "https://collegescorecard.ed.gov/data/",
+  "attribution": "Source: U.S. Department of Education, College Scorecard (collegescorecard.ed.gov).",
+  "columns": [
+    "unitid",
+    "name",
+    "city",
+    "zip",
+    "school_url",
+    "ownership",
+    "predominant_degree",
+    "highest_degree",
+    "lat",
+    "lon",
+    "earn_1yr",
+    "earn_1yr_n",
+    "earn_4yr",
+    "earn_4yr_n",
+    "debt_median",
+    "debt_monthly",
+    "scorecard_url"
+  ],
+  "coverage": {
+    "rows": 156
+  },
+  "notes": [
+    "Earnings: median of federally aided graduates working and not enrolled (Treasury records).",
+    "Debt: median federal loan debt of completers; private loans not included."
+  ],
+  "cohorts": {
+    "school_earn_1yr": "Treasury AY2020-21, AY2021-22 pooled cohort measured in CY2022, CY2023, inflation adjusted to 2024 dollars",
+    "school_earn_4yr": "Treasury AY2017-18, AY2018-19 pooled cohort measured in CY2022, CY2023, inflation adjusted to 2024 dollars",
+    "school_debt": "NSLDS FY2024, FY2025 pooled cohorts",
+    "program_earn_1yr": "Treasury AY2020-21, AY2021-22 pooled earnings cohort measured in CY2022, CY2023, inflation adjusted to 2024 dollars",
+    "program_earn_4yr": "Treasury AY2017-2018, AY2018-2019 pooled earnings cohort measured in CY2022, CY2023, inflation adjusted to 2024 dollars",
+    "program_debt": "NSLDS pooled AY2022-23, AY2023-24 cohort"
+  },
+  "released": "November 2, 2026",
+  "api": "https://api.data.gov/ed/collegescorecard/v1/schools"
+}

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After graduation · OpenHousing NJ</title>
+<meta name="description" content="For New Jersey college students: pick your school and major to see what graduates earn, your take-home pay after taxes, and which New Jersey towns you could afford to rent or buy in.">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("oh-theme"); } catch (e) {}
+    if (!t) t = (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link href="app.css?v=20261206b" rel="stylesheet">
+<link href="pages.css?v=20261206b" rel="stylesheet">
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="./" aria-label="OpenHousing NJ home">
+      <img class="lt" src="../OpenHousing_Normal.png" alt="OpenHousing">
+      <img class="dk" src="../OpenHousing_White.png" alt="OpenHousing">
+    </a>
+    <span class="sp"></span>
+    <nav class="nav" aria-label="Main">
+      <a href="map.html">Map</a>
+      <a href="methodology.html">Methodology</a>
+      <a href="sources.html">Sources</a>
+      <a href="data.html">Data</a>
+      <a href="students.html" aria-current="page">Students</a>
+    </nav>
+    <button type="button" class="iconbtn" id="theme-btn" aria-label="Switch between light and dark theme">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="prose wrap stu" id="main">
+  <h1>After graduation, where in New Jersey could you afford to live?</h1>
+  <p class="lede">Pick your school and major. We use what recent graduates actually earned, take out federal and New Jersey taxes, and show which of the state's 564 towns you could afford to rent or buy in. Every number links to where it came from.</p>
+  <p class="updated" id="stu-updated"></p>
+
+  <section class="stu-form" aria-label="Your details">
+    <div class="field">
+      <label for="school-q">Your school</label>
+      <input id="school-q" class="input" list="school-list" placeholder="Start typing your school's name" autocomplete="off">
+      <datalist id="school-list"></datalist>
+      <p class="help" id="school-help">All <span id="n-schools">156</span> New Jersey schools in the U.S. Department of Education's College Scorecard.</p>
+    </div>
+    <div class="field">
+      <label for="prog">Your major</label>
+      <select id="prog" class="input" disabled><option>Choose a school first</option></select>
+      <p class="help" id="prog-help"></p>
+    </div>
+    <div class="field">
+      <span class="lbl-t" id="hz-l">Earnings</span>
+      <div class="seg" role="group" aria-labelledby="hz-l">
+        <button type="button" class="segb" data-hz="1" aria-pressed="true">1 year after graduating</button>
+        <button type="button" class="segb" data-hz="4" aria-pressed="false">4 years after</button>
+      </div>
+      <label class="chk own-sal"><input type="checkbox" id="own-on"> Use my own salary instead</label>
+      <div class="own-row" id="own-row" hidden><span>$</span><input id="own-sal" class="input" type="number" min="0" step="1000" inputmode="numeric" aria-label="Your yearly salary in dollars"><span>a year</span></div>
+    </div>
+    <div class="field">
+      <span class="lbl-t" id="dp-l">Down payment</span>
+      <div class="dp-row" role="radiogroup" aria-labelledby="dp-l">
+        <label class="pill"><input type="radio" name="dp" value="std" checked> Standard (20%)</label>
+        <label class="pill"><input type="radio" name="dp" value="custom"> Custom</label>
+        <span class="dp-custom" id="dp-custom" hidden><input id="dp-n" class="input" type="number" min="0" max="100" step="1" value="10" aria-label="Down payment, percent of the price">%</span>
+      </div>
+      <p class="help" id="dp-help">20% down avoids private mortgage insurance on a conventional loan.</p>
+    </div>
+    <div class="field">
+      <label class="chk"><input type="checkbox" id="loan-on" checked> Include my student loan payment</label>
+      <p class="help" id="loan-help"></p>
+    </div>
+  </section>
+
+  <div id="stu-results" aria-live="polite">
+    <p class="muted stu-empty">Choose your school to see your results.</p>
+  </div>
+
+  <section class="stu-notes" aria-label="How this works">
+    <h2>How this works</h2>
+    <ul>
+      <li><strong>Earnings</strong> are medians for graduates who received federal student aid and were working (not in school), from the U.S. Department of Education's College Scorecard. When a major has too few graduates to report, we use the school-wide median and say so.</li>
+      <li><strong>Taxes</strong> assume you file as a single person, <strong>live and work in New Jersey</strong>, earn only wages, and take the standard deduction. Working in New York or Pennsylvania changes your state taxes. Retirement or health-insurance deductions would lower your taxes and your take-home pay.</li>
+      <li><strong>Affordable</strong> means housing costs at or below 30% of your income before taxes; <strong>stretch</strong> is 30–50%; <strong>out of reach</strong> is over 50%, following HUD's definitions of cost burden.</li>
+      <li><strong>Owning</strong> costs are the mortgage on the town's typical home plus its average property tax bill. Insurance, mortgage insurance, HOA fees, utilities and maintenance are not included, so real costs are higher. <strong>Renting</strong> uses the town's median rent including utilities.</li>
+      <li><strong>Trends</strong> show the past, not a forecast: how home values and rents have moved against local incomes since 2009, and the state's official target for new affordable homes in each town for 2025–2035.</li>
+    </ul>
+    <p class="more"><a href="methodology.html#students">Full methodology</a> · <a href="sources.html">All sources</a> · <a href="data.html">Download the earnings data</a></p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <span>OpenHousing NJ · free and open</span>
+    <nav aria-label="Footer"><a href="map.html">Map</a><a href="methodology.html">Methodology</a><a href="sources.html">Sources</a><a href="data.html">Data</a><a href="students.html">Students</a></nav>
+  </div>
+  <p class="notices" id="notices"></p>
+</footer>
+<script src="pages.js?v=20261206b"></script>
+<script src="taxcalc.js?v=20261206b"></script>
+<script src="students.js?v=20261206b"></script>
+</body>
+</html>
