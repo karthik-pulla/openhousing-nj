@@ -369,7 +369,7 @@
   var NJ_BOUNDS = [[-75.6, 38.92], [-73.88, 41.36]];
   // Same diverging colors as the rest of the site: blue = affordable, reds = stretch and out of reach.
   var CAT_COLORS = { light: { afford: "#3987e5", stretch: "#ea9a93", reach: "#892b2a" },
-                     dark:  { afford: "#3987e5", stretch: "#d75853", reach: "#f1aea8" } };
+                     dark:  { afford: "#3987e5", stretch: "#f1aea8", reach: "#d75853" } };
   var map = null, mapReady = false, styleOk = false, bounds = null, hoverId = null, lastMap = null, labelPts = null;
   function isDark() { return document.documentElement.dataset.theme === "dark"; }
   function catColor(cat) { return CAT_COLORS[isDark() ? "dark" : "light"][cat]; }
